@@ -1,0 +1,926 @@
+basePath: /
+definitions:
+  httputils.PrometheusErrorResponse:
+    properties:
+      error:
+        type: string
+      errorType:
+        type: string
+      status:
+        type: string
+    type: object
+  httputils.Response:
+    properties:
+      code:
+        description: 返回的状态码
+        type: integer
+      message:
+        description: 异常返回时的错误信息
+        type: string
+      result:
+        description: 正常返回时的数据，可以为任意数据结构
+    type: object
+  types.BindAlertReceiverRequest:
+    properties:
+      alert_receiver_id:
+        type: integer
+    required:
+    - alert_receiver_id
+    type: object
+  types.CreateAlertReceiverRequest:
+    properties:
+      enabled:
+        type: boolean
+      mentioned_list:
+        items:
+          type: string
+        type: array
+      mentioned_mobile_list:
+        items:
+          type: string
+        type: array
+      message_type:
+        type: string
+      name:
+        type: string
+      secret:
+        type: string
+      send_resolved:
+        type: boolean
+      timeout_seconds:
+        type: integer
+      type:
+        type: string
+      webhook_url:
+        type: string
+    required:
+    - name
+    - type
+    type: object
+  types.CreateAlertRuleRequest:
+    properties:
+      alert:
+        type: string
+      annotations:
+        additionalProperties:
+          type: string
+        type: object
+      enabled:
+        type: boolean
+      expr:
+        type: string
+      for_seconds:
+        type: integer
+      labels:
+        additionalProperties:
+          type: string
+        type: object
+    required:
+    - alert
+    - expr
+    type: object
+  types.CreateDatasourceRequest:
+    properties:
+      description:
+        type: string
+      enabled:
+        type: boolean
+      name:
+        type: string
+      prometheus:
+        $ref: '#/definitions/types.PrometheusConfigRequest'
+      type:
+        type: string
+    required:
+    - name
+    - type
+    type: object
+  types.CreateVirtualDatasourceMemberRequest:
+    properties:
+      datasource_id:
+        type: integer
+      enabled:
+        type: boolean
+      priority:
+        type: integer
+      weight:
+        type: integer
+    required:
+    - datasource_id
+    type: object
+  types.CreateVirtualDatasourceRequest:
+    properties:
+      auth:
+        $ref: '#/definitions/types.VirtualDatasourceAuthRequest'
+      category:
+        type: string
+      description:
+        type: string
+      enabled:
+        type: boolean
+      members:
+        items:
+          $ref: '#/definitions/types.CreateVirtualDatasourceMemberRequest'
+        type: array
+      name:
+        type: string
+      route_mode:
+        type: string
+      rule_enabled:
+        type: boolean
+      rule_eval_interval_seconds:
+        type: integer
+      type:
+        type: string
+    required:
+    - members
+    - name
+    - type
+    type: object
+  types.PrometheusConfigRequest:
+    properties:
+      access_mode:
+        type: string
+      auth_type:
+        type: string
+      base_url:
+        type: string
+      basic_password:
+        type: string
+      basic_username:
+        type: string
+      bearer_token:
+        type: string
+      ca_cert:
+        type: string
+      client_cert:
+        type: string
+      client_key:
+        type: string
+      http_method:
+        type: string
+      timeout_seconds:
+        type: integer
+      tls_enabled:
+        type: boolean
+      tls_skip_verify:
+        type: boolean
+    required:
+    - base_url
+    type: object
+  types.VirtualDatasourceAuthRequest:
+    properties:
+      enabled:
+        type: boolean
+      password:
+        type: string
+      type:
+        type: string
+      username:
+        type: string
+    type: object
+  types.VirtualPrometheusLabelsBodyRequest:
+    properties:
+      end:
+        type: string
+      start:
+        type: string
+    type: object
+  types.VirtualPrometheusQueryBodyRequest:
+    properties:
+      query:
+        type: string
+      time:
+        type: string
+      timeout:
+        type: string
+    required:
+    - query
+    type: object
+  types.VirtualPrometheusQueryRangeBodyRequest:
+    properties:
+      end:
+        type: string
+      query:
+        type: string
+      start:
+        type: string
+      step:
+        type: string
+      timeout:
+        type: string
+    required:
+    - end
+    - query
+    - start
+    - step
+    type: object
+info:
+  contact: {}
+  description: PromHub 接口文档，包含数据源、虚拟数据源、告警规则、通知接收器和虚拟 Prometheus 兼容接口。
+  title: PromHub API
+  version: "1.0"
+paths:
+  /api/v1/alert-receiver:
+    get:
+      parameters:
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 分页查询通知接收器
+      tags:
+      - alert-receiver
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 创建通知接收器请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/types.CreateAlertReceiverRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 创建通知接收器
+      tags:
+      - alert-receiver
+  /api/v1/alert-receiver/{receiver_id}:
+    delete:
+      parameters:
+      - description: 通知接收器 ID
+        in: path
+        name: receiver_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 删除通知接收器
+      tags:
+      - alert-receiver
+    get:
+      parameters:
+      - description: 通知接收器 ID
+        in: path
+        name: receiver_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 获取通知接收器详情
+      tags:
+      - alert-receiver
+  /api/v1/alerts:
+    get:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: query
+        name: virtual_datasource_id
+        type: integer
+      - description: 告警状态
+        in: query
+        name: state
+        type: string
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 分页查询告警实例
+      tags:
+      - alert
+  /api/v1/datasource:
+    get:
+      parameters:
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 分页查询真实数据源
+      tags:
+      - datasource
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 创建真实数据源请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/types.CreateDatasourceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 创建真实数据源
+      tags:
+      - datasource
+  /api/v1/datasource/{id}:
+    delete:
+      parameters:
+      - description: 数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 删除真实数据源
+      tags:
+      - datasource
+    get:
+      parameters:
+      - description: 数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 获取真实数据源详情
+      tags:
+      - datasource
+  /api/v1/virtual-datasource:
+    get:
+      parameters:
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 分页查询虚拟数据源
+      tags:
+      - virtual-datasource
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 创建虚拟数据源请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/types.CreateVirtualDatasourceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 创建虚拟数据源
+      tags:
+      - virtual-datasource
+  /api/v1/virtual-datasource/{id}:
+    delete:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 删除虚拟数据源
+      tags:
+      - virtual-datasource
+    get:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 获取虚拟数据源详情
+      tags:
+      - virtual-datasource
+  /api/v1/virtual-datasource/{id}/alert-receivers:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 绑定请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/types.BindAlertReceiverRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 绑定通知接收器到虚拟数据源
+      tags:
+      - alert-receiver
+  /api/v1/virtual-datasource/{id}/alert-receivers/{receiver_id}:
+    delete:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 通知接收器 ID
+        in: path
+        name: receiver_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 解绑通知接收器
+      tags:
+      - alert-receiver
+  /api/v1/virtual-datasource/{id}/alert-rules:
+    get:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 分页查询告警规则
+      tags:
+      - alert-rule
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 虚拟数据源 ID，传 0 表示全部
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 创建告警规则请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/types.CreateAlertRuleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 创建告警规则
+      tags:
+      - alert-rule
+  /api/v1/virtual-datasource/{id}/alert-rules/{rule_id}:
+    delete:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 告警规则 ID
+        in: path
+        name: rule_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 删除告警规则
+      tags:
+      - alert-rule
+    get:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 告警规则 ID
+        in: path
+        name: rule_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 获取告警规则详情
+      tags:
+      - alert-rule
+  /api/v1/virtual-datasource/{id}/alert-rules/{rule_id}/evaluate:
+    post:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 告警规则 ID
+        in: path
+        name: rule_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.Response'
+      summary: 手动评估告警规则
+      tags:
+      - alert-rule
+  /api/v1/virtual-datasource/{id}/prometheus/api/v1/label/{label}/values:
+    get:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 标签名
+        in: path
+        name: label
+        required: true
+        type: string
+      - description: 开始时间
+        in: query
+        name: start
+        type: string
+      - description: 结束时间
+        in: query
+        name: end
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+      security:
+      - BasicAuth: []
+      summary: 虚拟 Prometheus 查询标签值
+      tags:
+      - virtual-prometheus
+  /api/v1/virtual-datasource/{id}/prometheus/api/v1/labels:
+    get:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 开始时间
+        in: query
+        name: start
+        type: string
+      - description: 结束时间
+        in: query
+        name: end
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+      security:
+      - BasicAuth: []
+      summary: 虚拟 Prometheus 查询标签名
+      tags:
+      - virtual-prometheus
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 查询参数
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/types.VirtualPrometheusLabelsBodyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+      security:
+      - BasicAuth: []
+      summary: 虚拟 Prometheus 查询标签名 POST
+      tags:
+      - virtual-prometheus
+  /api/v1/virtual-datasource/{id}/prometheus/api/v1/query:
+    get:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: PromQL
+        in: query
+        name: query
+        required: true
+        type: string
+      - description: 评估时间
+        in: query
+        name: time
+        type: string
+      - description: 超时时间
+        in: query
+        name: timeout
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+      security:
+      - BasicAuth: []
+      summary: 虚拟 Prometheus 即时查询
+      tags:
+      - virtual-prometheus
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 查询参数
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/types.VirtualPrometheusQueryBodyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+      security:
+      - BasicAuth: []
+      summary: 虚拟 Prometheus 即时查询 POST
+      tags:
+      - virtual-prometheus
+  /api/v1/virtual-datasource/{id}/prometheus/api/v1/query_range:
+    get:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: PromQL
+        in: query
+        name: query
+        required: true
+        type: string
+      - description: 开始时间
+        in: query
+        name: start
+        required: true
+        type: string
+      - description: 结束时间
+        in: query
+        name: end
+        required: true
+        type: string
+      - description: 步长
+        in: query
+        name: step
+        required: true
+        type: string
+      - description: 超时时间
+        in: query
+        name: timeout
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+      security:
+      - BasicAuth: []
+      summary: 虚拟 Prometheus 区间查询
+      tags:
+      - virtual-prometheus
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 查询参数
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/types.VirtualPrometheusQueryRangeBodyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+      security:
+      - BasicAuth: []
+      summary: 虚拟 Prometheus 区间查询 POST
+      tags:
+      - virtual-prometheus
+  /api/v1/virtual-datasource/{id}/prometheus/api/v1/status/buildinfo:
+    get:
+      parameters:
+      - description: 虚拟数据源 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputils.PrometheusErrorResponse'
+      security:
+      - BasicAuth: []
+      summary: 虚拟 Prometheus 构建信息
+      tags:
+      - virtual-prometheus
+schemes:
+- http
+- https
+securityDefinitions:
+  BasicAuth:
+    type: basic
+swagger: "2.0"

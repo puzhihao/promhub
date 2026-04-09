@@ -1,0 +1,13 @@
+.idea/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+tmp/
+dist/
+build/
+config/config.yaml
